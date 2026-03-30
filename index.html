@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PBL Studio AI — 跨学科项目式学习设计平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 7V17L12 22L21 17V7L12 2Z" stroke="#F59E0B" stroke-width="1.5" fill="none"/>
+          <path d="M12 6L7 9V15L12 18L17 15V9L12 6Z" fill="#F59E0B" opacity="0.3"/>
+          <circle cx="12" cy="12" r="2" fill="#F59E0B"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">PBL Studio</span>
+        <span class="logo-badge">AI</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <a href="index.html" class="nav-item active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        工作台
+      </a>
+      <a href="#" class="nav-item" onclick="showToast('模板库即将开放')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        模板库
+      </a>
+      <a href="#" class="nav-item" onclick="showToast('社区功能即将开放')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        社区
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">最近项目</div>
+      <a href="editor.html?id=1" class="nav-item nav-project">
+        <span class="project-dot" style="background:#6366F1"></span>
+        <span class="nav-project-title">城市水资源探究</span>
+      </a>
+      <a href="editor.html?id=2" class="nav-item nav-project">
+        <span class="project-dot" style="background:#10B981"></span>
+        <span class="nav-project-title">古丝绸之路文明</span>
+      </a>
+      <a href="editor.html?id=3" class="nav-item nav-project">
+        <span class="project-dot" style="background:#F59E0B"></span>
+        <span class="nav-project-title">校园垃圾分类改造</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="settings-btn" onclick="openSettings()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      AI 设置
+    </button>
+    <div class="user-card">
+      <div class="user-avatar">王</div>
+      <div class="user-info">
+        <div class="user-name">王老师</div>
+        <div class="user-plan">专业版</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main-content" id="mainContent">
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">工作台</h1>
+      <div class="breadcrumb">今天设计一个好项目 ✦</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="搜索项目…" oninput="filterProjects(this.value)">
+      </div>
+      <button class="btn-primary" onclick="createNewProject()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        新建项目
+      </button>
+    </div>
+  </header>
+
+  <!-- Stats row -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">12</div>
+      <div class="stat-label">进行中项目</div>
+      <div class="stat-trend up">↑ 3 本月</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">47</div>
+      <div class="stat-label">已完成项目</div>
+      <div class="stat-trend">历史总计</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">8</div>
+      <div class="stat-label">涉及学科数</div>
+      <div class="stat-trend up">跨学科融合</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="stat-num">94<span class="stat-unit">分</span></div>
+      <div class="stat-label">AI 平均评审得分</div>
+      <div class="stat-trend up">↑ 优秀</div>
+    </div>
+  </section>
+
+  <!-- Project Grid -->
+  <section class="projects-section">
+    <div class="section-header">
+      <h2 class="section-title">我的项目</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter(this, 'all')">全部</button>
+        <button class="filter-tab" onclick="setFilter(this, 'draft')">草稿</button>
+        <button class="filter-tab" onclick="setFilter(this, 'in-progress')">进行中</button>
+        <button class="filter-tab" onclick="setFilter(this, 'done')">已完成</button>
+      </div>
+    </div>
+
+    <div class="projects-grid" id="projectsGrid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal" style="display:none">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h3>⚙ AI 设置</h3>
+      <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Anthropic API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-..." class="form-input">
+        <p class="form-hint">API Key 仅存储在本地浏览器，不上传至服务器。<br>获取地址：<a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></p>
+      </div>
+      <div class="form-group">
+        <label>AI 模型</label>
+        <select class="form-input" id="modelSelect" onchange="onModelSelectChange()">
+          <optgroup label="通义千问（推荐）">
+            <option value="qwen-plus" selected>qwen-plus（均衡推荐）</option>
+            <option value="qwen-max">qwen-max（旗舰）</option>
+            <option value="qwen-turbo">qwen-turbo（快速省钱）</option>
+            <option value="qwen-long">qwen-long（超长上下文）</option>
+          </optgroup>
+          <optgroup label="Kimi">
+            <option value="moonshot-v1-32k">moonshot-v1-32k（均衡）</option>
+            <option value="moonshot-v1-128k">moonshot-v1-128k（长文本）</option>
+            <option value="moonshot-v1-8k">moonshot-v1-8k（快速）</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="info-box">
+        <strong>💡 无 API Key？</strong> 平台提供模拟 AI 响应，可体验完整界面功能。添加真实 API Key 后即可享受完整 AI 能力。
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('settingsModal')">取消</button>
+      <button class="btn-primary" onclick="saveSettings()">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script>
+  renderDashboard();
+</script>
+</body>
+</html>

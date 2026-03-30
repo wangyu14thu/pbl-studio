@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>编辑项目 — PBL Studio AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="editor-layout">
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 7V17L12 22L21 17V7L12 2Z" stroke="#F59E0B" stroke-width="1.5" fill="none"/>
+          <path d="M12 6L7 9V15L12 18L17 15V9L12 6Z" fill="#F59E0B" opacity="0.3"/>
+          <circle cx="12" cy="12" r="2" fill="#F59E0B"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">PBL Studio</span>
+        <span class="logo-badge">AI</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <a href="index.html" class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        工作台
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">项目结构</div>
+      <div class="block-nav" id="blockNav">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="project-progress">
+        <div class="progress-label">
+          <span>完成度</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="settings-btn" onclick="openSettings()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      AI 设置
+    </button>
+    <div class="user-card">
+      <div class="user-avatar">王</div>
+      <div class="user-info">
+        <div class="user-name">王老师</div>
+        <div class="user-plan">专业版</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Editor Area -->
+<div class="editor-wrapper">
+  <!-- Editor Topbar -->
+  <header class="editor-topbar">
+    <div class="editor-topbar-left">
+      <a href="index.html" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        返回
+      </a>
+      <div class="editor-title-area">
+        <div class="grade-badge" id="gradeBadge">初中 · 7-9年级</div>
+        <h1 class="editor-project-title" id="projectTitle" contenteditable="true" spellcheck="false">城市水资源探究计划</h1>
+      </div>
+    </div>
+    <div class="editor-topbar-right">
+      <div class="subject-tags" id="subjectTags">
+        <span class="subject-tag" style="--c:#6366F1">地理</span>
+        <span class="subject-tag" style="--c:#10B981">科学</span>
+        <span class="subject-tag" style="--c:#F59E0B">数学</span>
+        <button class="add-subject-btn" onclick="addSubject()">+ 添加学科</button>
+      </div>
+      <div class="autosave-indicator" id="autosave">
+        <span class="autosave-dot"></span>已自动保存
+      </div>
+      <button class="btn-outline" onclick="openReview()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        AI 评审
+      </button>
+      <button class="btn-primary" onclick="exportProject()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        导出
+      </button>
+    </div>
+  </header>
+
+  <!-- Canvas -->
+  <div class="canvas" id="canvas">
+    <!-- PBL Blocks injected by JS -->
+  </div>
+</div>
+
+<!-- AI Panel -->
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-panel-header">
+    <div class="ai-panel-title">
+      <div class="ai-status-dot"></div>
+      <span>AI 助手</span>
+      <span class="ai-model-tag">Sonnet 4</span>
+    </div>
+    <button class="ai-panel-close" onclick="toggleAIPanel()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="ai-context-bar" id="aiContextBar">
+    当前区块：<strong id="aiContextBlock">项目基本信息</strong>
+  </div>
+
+  <div class="ai-quick-prompts" id="aiQuickPrompts">
+    <!-- Injected by JS -->
+  </div>
+
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-welcome">
+      <div class="ai-avatar-large">✦</div>
+      <p>你好！我是 PBL Studio AI 助手。</p>
+      <p>选择上方快捷指令，或直接告诉我你需要什么帮助。</p>
+    </div>
+  </div>
+
+  <div class="ai-input-area">
+    <div class="ai-input-wrap">
+      <textarea id="aiInput" placeholder="输入指令或问题…" rows="2" onkeydown="handleAIKeydown(event)"></textarea>
+      <button class="ai-send-btn" onclick="sendAIMessage()" id="aiSendBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Panel Toggle (when hidden) -->
+<button class="ai-panel-toggle" id="aiPanelToggle" onclick="toggleAIPanel()" style="display:none">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+  AI 助手
+</button>
+
+<!-- Review Modal -->
+<div class="modal-overlay" id="reviewModal" style="display:none">
+  <div class="modal review-modal">
+    <div class="modal-header">
+      <h3>⚡ AI 项目评审报告</h3>
+      <button class="modal-close" onclick="closeModal('reviewModal')">✕</button>
+    </div>
+    <div class="modal-body" id="reviewBody">
+      <div class="review-loading">
+        <div class="spinner"></div>
+        <p>AI 正在评审你的 PBL 方案…</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal" style="display:none">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h3>⚙ AI 设置</h3>
+      <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Anthropic API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-..." class="form-input">
+        <p class="form-hint">API Key 仅存储在本地浏览器，不上传至服务器。</p>
+      </div>
+      <div class="form-group">
+        <label>AI 模型</label>
+        <select class="form-input" id="modelSelect" onchange="onModelSelectChange()">
+          <optgroup label="通义千问（推荐）">
+            <option value="qwen-plus" selected>qwen-plus（均衡推荐）</option>
+            <option value="qwen-max">qwen-max（旗舰）</option>
+            <option value="qwen-turbo">qwen-turbo（快速省钱）</option>
+            <option value="qwen-long">qwen-long（超长上下文）</option>
+          </optgroup>
+          <optgroup label="Kimi">
+            <option value="moonshot-v1-32k">moonshot-v1-32k（均衡）</option>
+            <option value="moonshot-v1-128k">moonshot-v1-128k（长文本）</option>
+            <option value="moonshot-v1-8k">moonshot-v1-8k（快速）</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="info-box">
+        <strong>💡 无 API Key？</strong> 平台提供模拟 AI 响应，可体验完整界面功能。
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('settingsModal')">取消</button>
+      <button class="btn-primary" onclick="saveSettings()">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Modal -->
+<div class="modal-overlay" id="subjectModal" style="display:none">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <h3>添加关联学科</h3>
+      <button class="modal-close" onclick="closeModal('subjectModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="subject-picker">
+        <div class="subject-pick-item" onclick="pickSubject(this,'语文','#EF4444')"><span style="color:#EF4444">语文</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'数学','#3B82F6')"><span style="color:#3B82F6">数学</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'英语','#8B5CF6')"><span style="color:#8B5CF6">英语</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'科学','#10B981')"><span style="color:#10B981">科学</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'物理','#06B6D4')"><span style="color:#06B6D4">物理</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'化学','#F59E0B')"><span style="color:#F59E0B">化学</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'生物','#84CC16')"><span style="color:#84CC16">生物</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'历史','#A78BFA')"><span style="color:#A78BFA">历史</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'地理','#6366F1')"><span style="color:#6366F1">地理</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'政治','#EC4899')"><span style="color:#EC4899">政治</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'信息技术','#14B8A6')"><span style="color:#14B8A6">信息技术</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'美术','#F97316')"><span style="color:#F97316">美术</span></div>
+        <div class="subject-pick-item" onclick="pickSubject(this,'音乐','#6366F1')"><span style="color:#6366F1">音乐</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="knowledge.js"></script>
+<script src="app.js"></script>
+<script>
+  initEditor();
+</script>
+</body>
+</html>
