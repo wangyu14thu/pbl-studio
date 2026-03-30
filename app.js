@@ -80,14 +80,15 @@ function getDefaultProjects() {
 
 function getDefaultBlocks(projectName, grade, theme) {
   return {
-    info: { duration: '', teachers: '' },
+    info: { projectName: projectName || '', subjectsText: '', grade: grade || '', duration: '', classSize: '' },
     overview: { context: '', realWorldBasis: '', curriculumBasis: '', studentBasis: '' },
     objectives: {
+      summary: '',
       knowledge: [],
       skills: [],
       attitude: []
     },
-    dq: { question: '', dqType: 'type2', subQuestions: [] },
+    dq: { question: '', subQuestionsText: '', subQuestions: [] },
     launch: { entryType: 'scene', entryActivity: '', teamAgreement: '', projectTimeline: '' },
     activities: [],
     product: { type: '', audience: '', event: '', productTypeNote: '', reflectionPlan: '' },
@@ -223,9 +224,9 @@ let isAIGenerating = false;    // prevent double-send
 
 const PBL_BLOCKS = [
   { id: 'info',       icon: '📋', title: '项目基本信息',        subtitle: '学段、学科、课时、项目团队',             color: '#6366F1', bgColor: '#EEF2FF' },
-  { id: 'overview',   icon: '🌍', title: 'M01 项目概述',        subtitle: '跨学科整合概述与主题选择依据（M01+M02）', color: '#10B981', bgColor: '#F0FDF4' },
-  { id: 'objectives', icon: '🎯', title: 'M03 项目目标',        subtitle: '基础层·实践层·概念层三层级目标',         color: '#3B82F6', bgColor: '#EFF6FF' },
-  { id: 'dq',         icon: '❓', title: 'M04 驱动性问题',      subtitle: '核心 DQ（强制句式）与子问题链设计',       color: '#F59E0B', bgColor: '#FFFBEB' },
+  { id: 'overview',   icon: '🌍', title: '项目概述',            subtitle: '项目概述与主题选择依据',                 color: '#10B981', bgColor: '#F0FDF4' },
+  { id: 'objectives', icon: '🎯', title: '项目目标',            subtitle: '基础层、实践层、概念层',                 color: '#3B82F6', bgColor: '#EFF6FF' },
+  { id: 'dq',         icon: '❓', title: '驱动性问题',          subtitle: '驱动性问题与子问题链',                   color: '#F59E0B', bgColor: '#FFFBEB' },
   { id: 'launch',     icon: '🚀', title: 'M05 入项与启动',      subtitle: '入项活动设计与启动课结构',               color: '#8B5CF6', bgColor: '#F5F3FF' },
   { id: 'activities', icon: '🔬', title: 'M06 探究与实践',      subtitle: '子问题探究课设计（六字段标准）',           color: '#EC4899', bgColor: '#FDF2F8' },
   { id: 'product',    icon: '🏆', title: 'M07 成果展示与反思',  subtitle: '成果设计·展示策划·反思方案',             color: '#EF4444', bgColor: '#FFF1F2' },
@@ -295,6 +296,30 @@ function renderSubjectTags() {
   ).join('') + `<button class="add-subject-btn" onclick="addSubject()">+ 添加学科</button>`;
 }
 
+function getSubjectNamesText() {
+  return (currentProject?.subjects || []).map(s => s.name).join('、');
+}
+
+function updateProjectNameFromInfo(value) {
+  if (!currentProject) return;
+  const name = (value || '').trim();
+  currentProject.name = name || '新建项目';
+  const titleEl = document.getElementById('projectTitle');
+  if (titleEl) titleEl.textContent = currentProject.name;
+  scheduleAutosave();
+}
+
+function updateSubjectsFromInfo(value) {
+  if (!currentProject) return;
+  const names = (value || '')
+    .split(/[、，,\s]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  currentProject.subjects = names.map(name => ({ name, color: '#6366F1' }));
+  renderSubjectTags();
+  updateBlockData('info', 'subjectsText', value);
+}
+
 function renderBlockNav() {
   const nav = document.getElementById('blockNav');
   if (!nav) return;
@@ -316,7 +341,11 @@ function checkBlockHasContent(blockId) {
   switch(blockId) {
     case 'info': return !!(b.info?.duration);
     case 'overview': return !!(b.overview?.context && b.overview.context.length > 10);
-    case 'objectives': return !!(b.objectives?.knowledge?.length || b.objectives?.skills?.length);
+    case 'objectives': return !!(
+      (b.objectives?.summary && b.objectives.summary.trim().length > 10) ||
+      b.objectives?.knowledge?.length ||
+      b.objectives?.skills?.length
+    );
     case 'dq': return !!(b.dq?.question && b.dq.question.length > 10);
     case 'launch': return !!(b.launch?.entryActivity && b.launch.entryActivity.length > 10);
     case 'activities': return !!(b.activities?.length);
@@ -386,18 +415,22 @@ function getBlockBodyHTML(blockId) {
     case 'info': return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div class="block-field">
+          <div class="field-label">项目名称</div>
+          <input class="field-input" value="${currentProject?.name || b.info?.projectName || ''}" oninput="updateProjectNameFromInfo(this.value);updateBlockData('info','projectName',this.value)" placeholder="请输入项目名称">
+        </div>
+        <div class="block-field">
+          <div class="field-label">涉及学科</div>
+          <input class="field-input" value="${b.info?.subjectsText || getSubjectNamesText() || ''}" oninput="updateSubjectsFromInfo(this.value)" placeholder="如：语文、数学、科学">
+        </div>
+        <div class="block-field">
           <div class="field-label">学段 <span class="field-required">*</span></div>
           <select class="field-input" onchange="updateBlockData('info','grade',this.value);document.getElementById('gradeBadge').textContent=this.value;currentProject.grade=this.value;">
-            ${['未设置','幼儿园/小学低段（1-3年级）','小学高段（4-6年级）','初中（7-9年级）','高中（10-12年级）','大学/职业教育'].map(g=>`<option ${(currentProject?.grade||'未设置')===g?'selected':''}>${g}</option>`).join('')}
+            ${['幼儿园','1年级','2年级','3年级','4年级','5年级','6年级'].map(g=>`<option ${(currentProject?.grade||b.info?.grade||'幼儿园')===g?'selected':''}>${g}</option>`).join('')}
           </select>
         </div>
         <div class="block-field">
           <div class="field-label">项目总课时</div>
           <input class="field-input" value="${b.info?.duration || ''}" oninput="updateBlockData('info','duration',this.value)" placeholder="如：4周 / 16课时">
-        </div>
-        <div class="block-field">
-          <div class="field-label">参与教师</div>
-          <input class="field-input" value="${b.info?.teachers || ''}" oninput="updateBlockData('info','teachers',this.value)" placeholder="如：语文王老师、数学李老师">
         </div>
         <div class="block-field">
           <div class="field-label">班级规模</div>
@@ -408,26 +441,26 @@ function getBlockBodyHTML(blockId) {
 
     case 'overview': return `
       <div class="block-field">
-        <div class="field-label">M01 项目概述 <span class="field-required">*</span></div>
-        <div class="field-hint">用一段完整文字说清楚：背景情境、各学科角色、产出物形式、展示场合、跨学科大概念（200–300字）</div>
+        <div class="field-label">项目概述 <span class="field-required">*</span></div>
+        <div class="field-hint">用一段完整文字说清楚：背景情境、各学科角色、产出物形式、展示场合、跨学科大概念</div>
         <textarea class="field-input" rows="5" oninput="updateBlockData('overview','context',this.value)" placeholder="本项目基于……（真实情境）。语文负责……；数学负责……；科学负责……。项目成果将在……（展示场合）公开展示，共同指向跨学科大概念——……">${b.overview?.context || ''}</textarea>
       </div>
       <div class="block-field" style="margin-top:16px">
-        <div class="field-label" style="font-size:12px;font-weight:700;color:#475569;letter-spacing:0.04em;text-transform:uppercase">M02 主题选择依据</div>
+        <div class="field-label">主题选择依据</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr;gap:12px">
         <div class="block-field">
-          <div class="field-label">依据现实世界（100–150字）</div>
+          <div class="field-label">依据现实世界</div>
           <div class="field-hint">指向具体可观察的真实现象 + 与学生生活的连接点 + 学校现有的展示契机</div>
           <textarea class="field-input" rows="3" oninput="updateBlockData('overview','realWorldBasis',this.value)" placeholder="当前……现象（具体事例）……与学生生活的连接点是……学校即将举办……为项目提供了真实的展示舞台。">${b.overview?.realWorldBasis || ''}</textarea>
         </div>
         <div class="block-field">
-          <div class="field-label">依据课标及教材（每学科60–100字）</div>
+          <div class="field-label">依据课标及教材</div>
           <div class="field-hint">逐一列出每个学科的课标条目（具体到能力要求层面）和教材版本/册别/章节</div>
           <textarea class="field-input" rows="3" oninput="updateBlockData('overview','curriculumBasis',this.value)" placeholder="【语文】《义务教育语文课程标准（2022年版）》……对应人教版X年级X册第X单元……&#10;【数学】……">${b.overview?.curriculumBasis || ''}</textarea>
         </div>
         <div class="block-field">
-          <div class="field-label">依据学生实际（100–150字）</div>
+          <div class="field-label">依据学生实际</div>
           <div class="field-hint">认知基础：已会什么/还不会什么（约60字）+ 兴趣与需求（约60字）</div>
           <textarea class="field-input" rows="3" oninput="updateBlockData('overview','studentBasis',this.value)" placeholder="【认知基础】学生已掌握……，但尚未学过……&#10;【兴趣需求】学生对……有浓厚兴趣，对……有强烈的探究意愿。">${b.overview?.studentBasis || ''}</textarea>
         </div>
@@ -435,63 +468,21 @@ function getBlockBodyHTML(blockId) {
     `;
 
     case 'objectives': return `
-      <div class="field-hint" style="margin-bottom:12px">目标设计遵循三层级框架：基础层（学科知能）→ 实践层（探究过程）→ 概念层（大概念）</div>
       <div class="block-field">
-        <div class="field-label">基础层——学科核心知能目标（每学科50–80字，合计不超过350字）</div>
-        <div class="field-hint">格式：能……/掌握……/运用……解决……，体现学科知识在项目中的具体应用</div>
-        <div class="lo-list" id="lo-knowledge">${renderLOItems('knowledge')}</div>
-        <button class="add-lo-btn" onclick="addLO('knowledge')">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          添加学科知能目标
-        </button>
-      </div>
-      <div class="block-field">
-        <div class="field-label">实践层——探究实践过程目标（100–150字）</div>
-        <div class="field-hint">描述学生经历的完整探究过程：信息收集→分析处理→创作产出→展示交流→反思迭代</div>
-        <div class="lo-list" id="lo-skills">${renderLOItems('skills')}</div>
-        <button class="add-lo-btn" onclick="addLO('skills')">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          添加探究实践目标
-        </button>
-      </div>
-      <div class="block-field">
-        <div class="field-label">概念层——学科概念与跨学科大概念（100–130字）</div>
-        <div class="field-hint">先列各学科核心概念（每学科1–2个），再提炼统领全局的跨学科大概念（必须与DQ呼应）</div>
-        <div class="lo-list" id="lo-attitude">${renderLOItems('attitude')}</div>
-        <button class="add-lo-btn" onclick="addLO('attitude')">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          添加大概念目标
-        </button>
+        <div class="field-label">项目目标</div>
+        <textarea class="field-input" rows="8" oninput="updateBlockData('objectives','summary',this.value)" placeholder="基础层：&#10;实践层：&#10;概念层：">${b.objectives?.summary || ''}</textarea>
       </div>
     `;
 
     case 'dq': return `
-      <div class="block-field">
-        <div class="field-label">DQ 类型</div>
-        <div style="display:flex;gap:8px;margin-top:4px">
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;cursor:pointer">
-            <input type="radio" name="dqType" value="type1" ${b.dq?.dqType==='type1'?'checked':''} onchange="updateBlockData('dq','dqType',this.value)">
-            类别一：有争议、可辩论的话题（以"是否/应该/何时"形式）
-          </label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#475569;cursor:pointer">
-            <input type="radio" name="dqType" value="type2" ${(!b.dq?.dqType||b.dq?.dqType==='type2')?'checked':''} onchange="updateBlockData('dq','dqType',this.value)">
-            类别二：有明确成果/解决问题（强制句式）
-          </label>
-        </div>
-      </div>
       <div class="block-field">
         <div class="field-label">驱动性问题 <span class="field-required">*</span></div>
         <div class="field-hint">类别二强制句式：<strong>作为___（角色），我们如何___（完成任务/制作作品）？</strong></div>
         <textarea class="field-input dq-input" rows="3" oninput="updateBlockData('dq','question',this.value)" placeholder="作为___（角色），我们如何___（完成任务），在___（展示场合）让___（受众）___（受益/体验/了解）？">${b.dq?.question || ''}</textarea>
       </div>
       <div class="block-field">
-        <div class="field-label">子问题链（保留3–5个关键子问题，以终为始逐步拆分）</div>
-        <div class="field-hint">步骤：①找关键词 → ②头脑风暴须知问题清单 → ③用"问题权衡图"筛选，保留递进逻辑的3–5条</div>
-        <div class="lo-list" id="subq-list">${renderSubQuestions()}</div>
-        <button class="add-lo-btn" onclick="addSubQuestion()">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-          添加子问题
-        </button>
+        <div class="field-label">子问题链</div>
+        <textarea class="field-input" rows="5" oninput="updateBlockData('dq','subQuestionsText',this.value)" placeholder="1.&#10;2.&#10;3.">${b.dq?.subQuestionsText || (Array.isArray(b.dq?.subQuestions) ? b.dq.subQuestions.join('\n') : '')}</textarea>
       </div>
     `;
 
